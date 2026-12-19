@@ -1,0 +1,15 @@
+{
+	"eventKindNames" : 
+	[
+		"message-v1",
+		"try_compile-v1",
+		"try_run-v1"
+	],
+	"kind" : "configureLog",
+	"path" : "C:/Users/admin/Desktop/seul-contre-tous/build/Desktop_Qt_6_12_1_MSVC2022_64bit_Release/CMakeFiles/CMakeConfigureLog.yaml",
+	"version" : 
+	{
+		"major" : 1,
+		"minor" : 0
+	}
+}
