@@ -9,6 +9,7 @@ class Player
     void Move(double deltaX, double deltaY, float deltaTime);
     QPointF GetPosition() const;
     Gun& GetGun();
+    const Gun& GetGun() const;
 
     void TakeDamage(int damage);
     bool IsDead() const;

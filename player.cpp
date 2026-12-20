@@ -24,6 +24,11 @@ Gun& Player::GetGun()
     return playerGun;
 }
 
+const Gun& Player::GetGun() const
+{
+    return playerGun;
+}
+
 void Player::TakeDamage(int damage) 
 {
     if(IsDead()) return;
