@@ -40,6 +40,11 @@ const GameManager& Game::GetState() const
     return gameInstance; 
 }
 
+bool Game::IsWaveOn() const
+{
+    return waveOn;
+}
+
 void Game::MoveBullets(float deltaTime)
     {
         for(Bullet& bullet : bullets)
@@ -209,7 +214,7 @@ void Game::EnemyHitCheck()
                     b.bulletHit = true;
                     if (e.enemyHealth <= 0) 
                     {
-                        gameInstance.playerScore += gameInstance.wave * e.enemyScore;
+                        gameInstance.playerScore += std::max(1, gameInstance.wave) * e.enemyScore;
                         explosions.push_back(Explosion{e.enemyPosition});
                         break;
                     }
@@ -262,7 +267,7 @@ void Game::Update(float deltaTime, const InputState& input)
         Shoot(input.firing);
         MoveBullets(deltaTime);
         //SpawnOneEnemy(deltaTime);
-        UpdateWave();
+        if (waveOn)  UpdateWave();
         MoveEnemies(deltaTime);
         SeparateEnemies();
         player.IFrameCooldownUpdate(deltaTime);
@@ -281,4 +286,19 @@ void Game::Shoot(bool firing)
         Bullet newBullet {player.GetPosition(), QPointF(rotCos * player.GetGun().GetBulletSpeed(), rotSin * player.GetGun().GetBulletSpeed())};
         bullets.push_back(newBullet);
     }
+}
+
+void Game::SpawnEnemyAt(QPointF position)
+{
+    enemies.push_back(Enemy {position});
+}
+
+void Game::SpawnBulletAt(QPointF position)
+{
+    bullets.push_back(Bullet {position});
+}
+
+void Game::SetWave(bool value)
+{
+   waveOn = value;
 }

@@ -83,6 +83,10 @@ class GameView : public QWidget
             game.Reset();
             clock.restart();
         }
+        if(event->key() == Qt::Key_U)
+        {
+            game.SetWave(!game.IsWaveOn());
+        }
     }
 
     void mouseMoveEvent(QMouseEvent* event) override 

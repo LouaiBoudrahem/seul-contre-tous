@@ -22,12 +22,16 @@ public:
     void Reset();
     void SpawnHorde(int count);
     void SetArenaSize(QSizeF size);
+    void SpawnEnemyAt(QPointF position);
+    void SpawnBulletAt(QPointF position);
+    void SetWave(bool value);
 
     const Player& GetPlayer() const;
     const std::vector<Enemy>& GetEnemies() const;
     const std::vector<Bullet>& GetBullets() const;
     const std::vector<Explosion>& GetExplosions() const;
     const GameManager& GetState() const;
+    bool IsWaveOn() const;
 
 private:
     void Shoot(bool firing);
@@ -48,4 +52,5 @@ private:
     std::vector<std::vector<int>> enemyGrid;
     GameManager gameInstance;
     QSizeF arenaSize {1280, 720};
+    bool waveOn = false;
 };
