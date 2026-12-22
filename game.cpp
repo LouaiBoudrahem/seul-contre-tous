@@ -10,9 +10,9 @@
 #include <QRandomGenerator>
 #include <QRectF>
 
-void Game::SetArenaSize(QSizeF arenaSize)
+void Game::SetArenaSize(QSizeF newSize)
 {
-    this->arenaSize = arenaSize;
+    arenaSize = newSize;
 }
 
 const Player& Game::GetPlayer() const 
