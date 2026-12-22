@@ -13,12 +13,19 @@ jobs:
       - name: Get the code
         uses: actions/checkout@v7
 
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.12.1'
           arch: 'win64_msvc2022_64'
           cache: true
+          setup-python: false
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git'
 
       - name: Configure
         run: cmake -S . -B build -DSCT_WARNINGS_AS_ERRORS=ON
