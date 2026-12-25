@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <QRandomGenerator>
 #include <QColor>
+#include <QPixmap>
 
 class GameView : public QWidget 
 {
@@ -77,15 +78,31 @@ class GameView : public QWidget
         {
             game.Reset();
             clock.restart(); // can reset anytime now...later only after gameOver && gameInstance.gameState == GameState::Menu;
+            game.SpawnHorde(menuEnemyCount);
         }
         if((event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) && game.GetState().gameState == GameState::Menu)
         {
             game.Reset();
             clock.restart();
+            game.SpawnHorde(menuEnemyCount);
         }
         if(event->key() == Qt::Key_U)
         {
             game.SetWave(!game.IsWaveOn());
+        }
+        if((event->key() == Qt::Key_Escape) && ((game.GetState().gameState == GameState::Menu) ||(game.GetState().gameState == GameState::GameOver)))
+        {
+            QApplication::quit();
+        }
+        if (game.GetState().gameState == GameState::Menu)
+        {
+           if (event->key() == Qt::Key_Up)   menuEnemyCount += 100;
+           if (event->key() == Qt::Key_Down) menuEnemyCount -= 100;
+           menuEnemyCount = std::clamp(menuEnemyCount, 10, 5000);
+        }
+        if((event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) && game.GetState().gameState == GameState::GameOver)
+        {
+            game.SetGameState(GameState::Menu);
         }
     }
 
@@ -162,6 +179,7 @@ class GameView : public QWidget
       {
         case GameState::Menu : 
         {
+           painter.drawPixmap(rect(), menuImage);
            QFont font = painter.font();
            font.setPointSize(48);          
            font.setBold(true);
@@ -172,11 +190,17 @@ class GameView : public QWidget
            font.setBold(false);
            painter.setFont(font);
            painter.drawText(QRect(0, height()/2 + 10, width(), 40), Qt::AlignCenter, "Press ENTER to start");
+           painter.setFont(QFont("Arial", 14));
+           int y = height() / 2 + 10;
+
+           painter.drawText(QRect(0, y + 40,       width(), 30), Qt::AlignCenter, "Enemies: " + QString::number(menuEnemyCount) + "   (UP / DOWN to change)");
+           painter.drawText(QRect(0, y + 80,  width(), 30), Qt::AlignCenter, "ZQSD: move    Mouse: aim    Left click: fire");
+           painter.drawText(QRect(0, y + 100,  width(), 30), Qt::AlignCenter, "ENTER: start    ESC: quit");
            break;
         }
         case GameState::Playing :
         {
-            painter.setBrush(Qt::blue);
+            /*painter.setBrush(Qt::blue);
             painter.setPen(Qt::black);
             painter.drawRect(player.GetPosition().x() - 20, player.GetPosition().y() - 10, 40, 20);  
             painter.save();
@@ -184,6 +208,16 @@ class GameView : public QWidget
             painter.rotate(player.GetGun().GetRotation());
             painter.setBrush(Qt::black);
             painter.drawRect(0, -3, 30, 6);
+            painter.restore();*/
+
+            painter.drawPixmap(rect(), groundImage);
+
+            painter.drawPixmap(player.GetPosition() - QPointF(carImage.width() / 2.0, carImage.height() / 2.0), carImage);
+
+            painter.save();
+            painter.translate(player.GetPosition().x(), player.GetPosition().y());
+            painter.rotate(player.GetGun().GetRotation());
+            painter.drawPixmap(0, -gunImage.height() / 2, gunImage);
             painter.restore();
 
             for(const Bullet& bullet : game.GetBullets())
@@ -191,11 +225,12 @@ class GameView : public QWidget
               painter.drawEllipse(bullet.bulletPosition, bullet.bulletRadius, bullet.bulletRadius);
             }
 
-            painter.setBrush(Qt::red);
-            painter.setPen(Qt::NoPen);
+            //painter.setBrush(Qt::red);
+            //painter.setPen(Qt::NoPen);
             for(const Enemy& enemy : game.GetEnemies())
             {
-                  painter.drawRect(enemy.enemyPosition.x() - 10, enemy.enemyPosition.y() - 10, 20, 20);
+                  //painter.drawRect(enemy.enemyPosition.x() - 10, enemy.enemyPosition.y() - 10, 20, 20);
+                  painter.drawPixmap(enemy.enemyPosition.x() - 10, enemy.enemyPosition.y() - 10, 20, 20, enemyImage);
             }
 
             for (const Explosion& e : game.GetExplosions())
@@ -204,8 +239,13 @@ class GameView : public QWidget
                 int alpha = static_cast<int>(255 * (1.0f - t));  
                 painter.setBrush(QColor(255, 150, 0, alpha));   
                 float radius = t * e.maxRadius;                  
-                painter.drawEllipse(e.position, radius, radius);
+                //painter.drawEllipse(e.position, radius, radius);
+
+                painter.setOpacity(1.0f - t);
+                painter.drawPixmap(QRectF(e.position.x() - radius, e.position.y() - radius, radius * 2, radius * 2), explosionImage, explosionImage.rect());
             }
+
+            painter.setOpacity(1.0);
 
             painter.setBrush(Qt::gray);
             painter.drawRect(QRectF(width() - barWidth - 10, 10, barWidth, 20));
@@ -230,7 +270,6 @@ class GameView : public QWidget
 
       }
 
-
       Q_UNUSED(event); //prevents warning, event is unused
 
     }
@@ -252,6 +291,16 @@ class GameView : public QWidget
     QElapsedTimer clock;
     const float barWidth = 200.0f;
     float lastDeltaTime = 0.0f;
+    int menuEnemyCount = 100;
+
+    // images var
+
+    QPixmap carImage = QPixmap(":/images/car.png").scaled(40, 20, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QPixmap gunImage = QPixmap(":/images/gun.png").scaled(30, 30, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QPixmap enemyImage = QPixmap(":/images/enemy2.png").scaled(40, 24, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QPixmap explosionImage = QPixmap(":/images/explosion.png").scaled(64, 64, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QPixmap groundImage = QPixmap(":/images/ground.png").scaled(1280, 720, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QPixmap menuImage = QPixmap(":/images/menu.png").scaled(1280, 720, Qt::KeepAspectRatio, Qt::SmoothTransformation);
  
 };
 

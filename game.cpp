@@ -15,6 +15,11 @@ void Game::SetArenaSize(QSizeF newSize)
     arenaSize = newSize;
 }
 
+void Game::SetGameState(GameState state)
+{
+    gameInstance.gameState = state;
+}
+
 const Player& Game::GetPlayer() const 
 {
     return player;
@@ -44,6 +49,7 @@ bool Game::IsWaveOn() const
 {
     return waveOn;
 }
+
 
 void Game::MoveBullets(float deltaTime)
     {

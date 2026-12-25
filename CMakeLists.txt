@@ -30,6 +30,18 @@ target_link_libraries(gamelogic PUBLIC Qt6::Core)   # QPointF, QRandomGenerator 
 qt_add_executable(jeu main.cpp)
 target_link_libraries(jeu PRIVATE gamelogic Qt6::Widgets)
 
+qt_add_resources(jeu "images"
+  PREFIX "/"
+  FILES
+    images/car.png
+    images/gun.png
+    images/enemy.png
+    images/enemy2.png
+    images/explosion.png
+    images/ground.png
+    images/menu.png
+)
+
 
 option(SCT_BUILD_TESTS "Build the tests" ON)
 if(SCT_BUILD_TESTS)

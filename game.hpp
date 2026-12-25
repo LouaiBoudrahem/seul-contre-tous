@@ -25,6 +25,7 @@ public:
     void SpawnEnemyAt(QPointF position);
     void SpawnBulletAt(QPointF position);
     void SetWave(bool value);
+    void SetGameState(GameState state);
 
     const Player& GetPlayer() const;
     const std::vector<Enemy>& GetEnemies() const;
